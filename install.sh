@@ -1,9 +1,11 @@
 #!/bin/bash
-# Script d'installation rapide Intranet v2
+# WorkSphere - Script d'installation
 # Usage: bash install.sh
 
+set -e
+
 echo "================================"
-echo "   Installation Intranet v2.0"
+echo "   WorkSphere - Installation"
 echo "================================"
 echo ""
 
@@ -18,15 +20,42 @@ echo "✅ MySQL présent"
 # Vérifier PHP
 echo "🔍 Vérification PHP..."
 if ! command -v php &> /dev/null; then
-    echo "❌ PHP non trouvé. Installez PHP d'abord."
+    echo "❌ PHP non trouvé. Installez PHP 7.4+ d'abord."
     exit 1
 fi
 PHP_VERSION=$(php -r 'echo PHP_VERSION;')
 echo "✅ PHP $PHP_VERSION"
 
-# Créer la base de données
+# Vérifier extensions PHP
+echo "🔍 Vérification extensions PHP..."
+for ext in pdo_mysql session json filter; do
+    if ! php -m | grep -q "$ext"; then
+        echo "⚠️ Extension $ext manquante"
+    fi
+done
+echo "✅ Extensions vérifiées"
+
+# Créer les dossiers nécessaires
 echo ""
-echo "📝 Créer la base de données..."
+echo "📁 Création des dossiers..."
+mkdir -p logs uploads
+touch logs/.gitkeep uploads/.gitkeep
+echo "✅ Dossiers logs/ et uploads/ prêts"
+
+# Configuration .env
+echo ""
+echo "⚙️ Configuration .env..."
+if [ ! -f .env ]; then
+    cp .env.example .env
+    echo "✅ .env créé depuis .env.example"
+    echo "⚠️ Éditez .env avec vos paramètres DB avant de continuer."
+else
+    echo "✅ .env déjà existant"
+fi
+
+# Demander les paramètres DB
+echo ""
+echo "📝 Configuration base de données..."
 echo "Entrez l'utilisateur MySQL (par défaut: root):"
 read -p "> " MYSQL_USER
 MYSQL_USER=${MYSQL_USER:-root}
@@ -35,9 +64,14 @@ echo "Entrez le mot de passe MySQL:"
 read -sp "> " MYSQL_PASS
 echo ""
 
+DB_NAME=$(grep "^DB_NAME=" .env | cut -d '=' -f2)
+DB_NAME=${DB_NAME:-intranet_entreprise}
+
 # Importer la BD
+echo ""
 echo "⏳ Importation de intranet_db_v2.sql..."
-mysql -u "$MYSQL_USER" -p"$MYSQL_PASS" < intranet_db_v2.sql
+mysql -u "$MYSQL_USER" -p"$MYSQL_PASS" -e "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u "$MYSQL_USER" -p"$MYSQL_PASS" "$DB_NAME" < intranet_db_v2.sql
 
 if [ $? -eq 0 ]; then
     echo "✅ Base de données créée avec succès"
@@ -46,15 +80,12 @@ else
     exit 1
 fi
 
-# Vérifier permissions fichiers
-echo ""
-echo "🔒 Vérification des permissions..."
-if ! [ -w "." ]; then
-    echo "⚠️ Avertissement: Dossier intranet n'est pas accessible en écriture"
-fi
-echo "✅ Permissions OK"
+# Mettre à jour .env avec les paramètres
+sed -i "s/^DB_USER=.*/DB_USER=$MYSQL_USER/" .env
+sed -i "s/^DB_PASS=.*/DB_PASS=$MYSQL_PASS/" .env
+echo "✅ .env mis à jour avec les paramètres DB"
 
-# Afficher infos
+# Afficher les infos finales
 echo ""
 echo "================================"
 echo "   Installation complète! ✅"
@@ -62,25 +93,24 @@ echo "================================"
 echo ""
 echo "📌 Prochaines étapes:"
 echo ""
-echo "1. Vérifier config.php"
+echo "1. Vérifier .env :"
 echo "   - DB_HOST: localhost"
-echo "   - DB_NAME: intranet_entreprise"
+echo "   - DB_NAME: $DB_NAME"
 echo "   - DB_USER: $MYSQL_USER"
-echo "   - DB_PASS: (votre mot de passe)"
-echo "   - BASE_URL: http://localhost/intranet"
+echo "   - BASE_URL: http://localhost/worksphere"
 echo ""
-echo "2. Placer les fichiers dans:"
-echo "   Windows XAMPP: C:\\xampp\\htdocs\\intranet\\"
-echo "   Linux:         /var/www/html/intranet"
-echo "   macOS MAMP:    /Applications/MAMP/htdocs/intranet"
+echo "2. Placer les fichiers dans votre dossier web :"
+echo "   Windows XAMPP: C:\\xampp\\htdocs\\worksphere\\"
+echo "   Linux:         /var/www/html/worksphere"
+echo "   macOS MAMP:    /Applications/MAMP/htdocs/worksphere"
 echo ""
-echo "3. Accéder à:"
-echo "   http://localhost/intranet/test.php (diagnostic)"
-echo "   http://localhost/intranet/login.php (accès)"
+echo "3. Démarrer Apache et MySQL"
 echo ""
-echo "4. Comptes de démo:"
-echo "   Email: admin@entreprise.mg | Password: password"
-echo "   Email: sary@entreprise.mg  | Password: password"
+echo "4. Accéder à :"
+echo "   http://localhost/worksphere/test.php (diagnostic)"
+echo "   http://localhost/worksphere/login.php (accès)"
 echo ""
-echo "Pour plus d'aide, consulter AMÉLIORATIONS.md"
+echo "5. Comptes de démo :"
+echo "   admin@entreprise.mg | password (admin)"
+echo "   sary@entreprise.mg  | password (user)"
 echo ""

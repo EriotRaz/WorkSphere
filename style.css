@@ -1,30 +1,30 @@
-/* 🎨 INTRANET V2 - GLOBAL DESIGN SYSTEM */
+/*  WorkSphere - GLOBAL DESIGN SYSTEM */
 
 /* ===== VARIABLES CSS ===== */
 :root {
-    /* Couleurs principales */
-    --primary: #2563eb;
-    --primary-dark: #1e40af;
-    --primary-light: #3b82f6;
-    --secondary: #4f46e5;
-    --accent: #f59e0b;
+    /* Couleurs principales — palette forêt & crème */
+    --primary: #1a6b54;
+    --primary-dark: #134e3a;
+    --primary-light: #2d8a6f;
+    --secondary: #6b4c8a;
+    --accent: #e8a838;
     --success: #10b981;
     --danger: #ef4444;
     --warning: #f97316;
     --info: #06b6d4;
 
-    /* Neutres */
-    --dark: #0f172a;
-    --dark-gray: #1e293b;
-    --gray: #475569;
-    --light-gray: #e2e8f0;
-    --lighter: #f1f5f9;
-    --bg: #f8fafc;
+    /* Neutres — tons chauds */
+    --dark: #1a2e28;
+    --dark-gray: #2d3d36;
+    --gray: #4a5d54;
+    --light-gray: #e8e5de;
+    --lighter: #f5f2ec;
+    --bg: #faf8f4;
     --white: #ffffff;
 
     /* Texte */
-    --text-dark: #0f172a;
-    --text-muted: #6b7280;
+    --text-dark: #1a2e28;
+    --text-muted: #6b7d74;
     --text-light: #a1a1a1;
 
     /* Espace et tailles */
@@ -41,11 +41,11 @@
     --radius-lg: 16px;
     --radius-full: 9999px;
 
-    /* Ombres */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
-    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+    /* Ombres — teintes chaudes */
+    --shadow-sm: 0 1px 2px rgba(26, 46, 40, 0.05);
+    --shadow-md: 0 4px 6px rgba(26, 46, 40, 0.07);
+    --shadow-lg: 0 10px 15px rgba(26, 46, 40, 0.1);
+    --shadow-xl: 0 20px 25px rgba(26, 46, 40, 0.1);
 
     /* Transitions */
     --transition-fast: 150ms ease-in-out;
@@ -160,9 +160,9 @@ a:hover { color: var(--primary-dark); }
     color: var(--primary);
     border: 2px solid var(--primary);
 }
-.btn-ghost:hover { background: rgba(37, 99, 235, 0.1); }
+.btn-ghost:hover { background: rgba(26, 107, 84, 0.1); }
 
-/* ===== FORMULAIRES ===== */
+/* ===== FORMS (ENHANCED) ===== */
 .form-group {
     margin-bottom: var(--spacing-md);
 }
@@ -203,7 +203,130 @@ textarea:focus,
 select:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 0 0 3px rgba(26, 107, 84, 0.1);
+}
+
+/* Field error states */
+input.error,
+textarea.error,
+select.error {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.field-error {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 6px;
+    animation: slideIn var(--transition-fast);
+}
+
+@keyframes slideIn {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* Toast notifications */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 14px 20px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 10000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all var(--transition-base);
+    max-width: 360px;
+    box-shadow: var(--shadow-xl);
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.toast-success { background: var(--success); color: white; }
+.toast-error { background: var(--danger); color: white; }
+.toast-warning { background: var(--warning); color: white; }
+.toast-info { background: var(--primary); color: white; }
+
+/* Offline indicator */
+.offline .offline-indicator {
+    display: block !important;
+}
+
+.offline-indicator {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--warning);
+    color: #78350f;
+    text-align: center;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 9999;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Loading button state */
+.btn.loading {
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.btn .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Form grid layout */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+}
+
+@media (min-width: 600px) {
+    .form-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+}
+
+/* Empty states */
+.empty-state {
+    text-align: center;
+    padding: var(--spacing-xl);
+    color: var(--text-muted);
+}
+
+.empty-state svg {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto var(--spacing-md);
+    opacity: 0.4;
+}
+
+.empty-state p {
+    margin: 0;
+    font-size: 14px;
 }
 
 textarea {
@@ -215,7 +338,7 @@ textarea {
 /* ===== CARTES ===== */
 .card {
     background: var(--white);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--light-gray);
     border-radius: var(--radius-md);
     padding: var(--spacing-lg);
     box-shadow: var(--shadow-sm);
@@ -354,7 +477,7 @@ tbody tr:hover {
     white-space: nowrap;
 }
 
-.badge-primary { background: rgba(37, 99, 235, 0.1); color: var(--primary); }
+.badge-primary { background: rgba(26, 107, 84, 0.1); color: var(--primary); }
 .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
 .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
 .badge-warning { background: rgba(249, 115, 22, 0.1); color: var(--warning); }
@@ -487,4 +610,98 @@ tbody tr:hover {
     .card { padding: var(--spacing-md); }
     
     .btn { padding: 8px 12px; font-size: 12px; }
+}
+
+/* ===== MOTION LANGUAGE ===== */
+
+/* Page load fade-in */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+body {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+/* Card hover lift — consistent across all cards */
+.card,
+.team-card,
+.stat-card,
+.post {
+    transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.card:hover,
+.team-card:hover,
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Button press feedback */
+.btn:active,
+.btn-primary:active,
+.btn-danger:active,
+.btn-ghost:active,
+.link-btn:active {
+    transform: scale(0.97);
+}
+
+/* Link button hover */
+.link-btn {
+    transition: all var(--transition-base);
+}
+
+.link-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Nav link slide */
+.nav a {
+    transition: all var(--transition-fast);
+}
+
+/* Post fade-in on load */
+.post {
+    animation: fadeInUp 0.3s ease-out backwards;
+}
+
+.post:nth-child(2) { animation-delay: 0.05s; }
+.post:nth-child(3) { animation-delay: 0.1s; }
+.post:nth-child(4) { animation-delay: 0.15s; }
+.post:nth-child(5) { animation-delay: 0.2s; }
+
+/* Input focus ring — consistent */
+input:focus,
+textarea:focus,
+select:focus {
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Alert slide-in */
+.alert {
+    animation: slideIn var(--transition-base);
+}
+
+/* Spinner rotation */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast slide-up */
+.toast {
+    transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+/* Reduced motion — respect user preference */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

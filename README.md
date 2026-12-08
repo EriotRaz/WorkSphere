@@ -1,415 +1,131 @@
-# 🌐 WorkSphere
+# WorkSphere
 
-**Plateforme collaborative de communication d'entreprise - v2.0**
+Plateforme collaborative de communication d'entreprise.
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://www.php.net/)
-[![MySQL](https://img.shields.io/badge/MySQL-5.7%2B-blue.svg)](https://www.mysql.com/)
-[![Status](https://img.shields.io/badge/Status-Production%20Ready-success.svg)]()
+## Stack
 
-## 📋 À propos
+- PHP 7.4+ (vanilla, pas de framework)
+- MySQL 5.7+ / MariaDB 10.2+ (InnoDB, utf8mb4)
+- CSS vanilla (design system dans `style.css`)
+- JavaScript vanilla (`js/form-handler.js`)
 
-**WorkSphere** est une plateforme complète de communication interne conçue pour les entreprises. Elle facilite la collaboration, la gestion d'équipes, la communication en temps réel et l'organisation d'événements.
+## Installation
 
-Développée avec **PHP 7.4+**, **MySQL 5.7+** et un design moderne, WorkSphere offre une expérience utilisateur fluide et intuitive.
+1. Importer la base de données :
+   ```bash
+   mysql -u root -p < intranet_db_v2.sql
+   ```
 
-## ✨ Fonctionnalités principales
+2. Configurer l'environnement :
+   ```bash
+   cp .env.example .env
+   # Éditer .env avec vos paramètres DB
+   ```
 
-### 🔐 Authentification & Sécurité
-- ✅ Inscription utilisateurs avec validation
-- ✅ Connexion sécurisée (hachage bcrypt)
-- ✅ Récupération de mot de passe (lien temporaire 1h)
-- ✅ Réinitialisation de mot de passe sécurisée
-- ✅ Sessions sécurisées avec CSRF protection
+3. Placer les fichiers dans votre dossier web (XAMPP, Nginx, etc.)
 
-### 👥 Gestion Utilisateurs
-- ✅ Profils personnalisés (bio, avatar)
-- ✅ Système de rôles (admin, moderator, user)
-- ✅ Modification de profil et sécurité
-- ✅ Gestion complète des utilisateurs (admin)
-- ✅ Statistiques personnelles
+4. Démarrer Apache et MySQL
 
-### 💬 Messagerie
-- ✅ Publication de messages
-- ✅ Édition des propres messages
-- ✅ Suppression (auteur ou admin)
-- ✅ Affichage du statut "édité"
-- ✅ Recherche dans les messages
+5. Accéder à `http://localhost/worksphere/login.php`
 
-### 👥 Équipes
-- ✅ Création d'équipes par utilisateurs
-- ✅ Gestion des membres (add/remove)
-- ✅ Rôles dans équipes (leader, member)
-- ✅ Descriptions et métadonnées
-- ✅ Vue détaillée par équipe
+## Comptes de démo
 
-### 📅 Événements
-- ✅ Création avec date/heure/lieu
-- ✅ Système RSVP (Oui/Non/Peut-être)
-- ✅ Affichage des participants
-- ✅ Calendrier des événements à venir
+| Email | Rôle | Mot de passe |
+|-------|------|-------------|
+| admin@entreprise.mg | admin | password |
+| laura@entreprise.mg | moderator | password |
+| sary@entreprise.mg | user | password |
+| marie@entreprise.mg | user | password |
+| jean@entreprise.mg | user | password |
+| amin@entreprise.mg | user | password |
 
-### 🔍 Recherche & Découverte
-- ✅ Recherche globale unifiée
-- ✅ Filtres par type (users, messages, events, teams)
-- ✅ Résultats pertinents et formatés
-- ✅ Autocomplete intelligent
+## Structure
 
-### 📊 Tableau de Bord
-- ✅ Vue d'ensemble des statistiques
-- ✅ Activité récente
-- ✅ Accès rapide aux fonctionnalités
-- ✅ Personnalisé par rôle
+```
+WorkSphere/
+├── config.php              # Config centrale (env, DB, CSRF, rate limit, headers)
+├── .env                    # Variables d'environnement (secrets)
+├── .env.example            # Template .env
+├── intranet_db_v2.sql      # Schéma base de données
+├── style.css               # Design system (couleurs, spacing, composants)
+├── css/
+│   ├── app.css             # Layout index.php (sidebar, panels)
+│   └── admin.css           # Styles page admin
+├── js/
+│   └── form-handler.js     # Double-submit, offline queue, validation client
+├── img/
+│   └── logo.svg            # Logo WorkSphere
+├── templates/
+│   ├── header.php          # HTML head + body opening + offline indicator
+│   ├── footer.php          # Scripts + closing tags
+│   ├── alert.php           # Composant alerte réutilisable
+│   └── auth_guard.php      # Vérification auth centralisée
+├── login.php               # Connexion
+├── register.php            # Inscription
+├── forgot_password.php     # Mot de passe oublié
+├── reset_password.php      # Réinitialisation mot de passe
+├── index.php               # Accueil (messages, équipes, événements)
+├── profile.php             # Profil utilisateur
+├── dashboard.php           # Tableau de bord
+├── teams.php               # Gestion équipes
+├── search.php              # Recherche globale
+├── admin.php               # Administration (admin only)
+├── actions.php             # Traitement des actions POST
+├── logout.php              # Déconnexion
+└── test.php                # Diagnostic (DEBUG_MODE ou DIAGNOSTIC_KEY)
+```
 
-### 🛡️ Administration
-- ✅ CRUD utilisateurs complet
-- ✅ Gestion des rôles
-- ✅ Audit et traçabilité
-- ✅ Protection de l'admin principal
+## Pages
 
-## 🚀 Installation rapide
+| Page | URL | Accès |
+|------|-----|-------|
+| Connexion | `/login.php` | Public |
+| Inscription | `/register.php` | Public |
+| Mot de passe oublié | `/forgot_password.php` | Public |
+| Réinitialiser | `/reset_password.php` | Token |
+| Accueil | `/index.php` | Connecté |
+| Profil | `/profile.php` | Connecté |
+| Tableau de bord | `/dashboard.php` | Connecté |
+| Équipes | `/teams.php` | Connecté |
+| Recherche | `/search.php` | Connecté |
+| Admin | `/admin.php` | Admin |
+| Diagnostic | `/test.php` | DEBUG_MODE |
 
-### Prérequis
-- PHP 7.4 ou supérieur
-- MySQL 5.7 ou supérieur
-- Serveur web (Apache, Nginx)
-- Extension PDO MySQL
+## Sécurité
 
-### Étapes (Windows XAMPP)
+- Hachage bcrypt (`PASSWORD_DEFAULT`)
+- Requêtes préparées (anti-SQL injection)
+- Échappement HTML (anti-XSS)
+- CSRF tokens sur tous les formulaires POST
+- Rate limiting (login, register, forgot_password)
+- Sessions sécurisées (HttpOnly, SameSite, rotation)
+- Headers HTTP (CSP, HSTS, X-Frame-Options, etc.)
+- Audit logs (`audit_logs` table)
+- Compte admin principal protégé (non modifiable/supprimable)
 
-**1. Importer la base de données**
+## Design
+
+- Palette : vert forêt `#1a6b54` + crème `#faf8f4`
+- Logo SVG custom (sphère + nœuds orbitaux)
+- Motion : fadeInUp au chargement, hover lift sur cards, press feedback sur boutons
+- Responsive (mobile-first)
+- `prefers-reduced-motion` respecté
+
+## Robustesse réseau
+
+- Double-submit prevention (WeakSet)
+- File d'attente hors ligne (localStorage)
+- Validation client en temps réel
+- États de chargement sur boutons
+- Toasts de notification
+- Indicateur de déconnexion
+
+## Diagnostic
+
 ```bash
-mysql -u root -p < worksphere_db_v2.sql
+# Via navigateur (DEBUG_MODE=true dans .env)
+http://localhost/worksphere/test.php
+
+# Ou avec token
+http://localhost/worksphere/test.php?key=VOTRE_DIAGSITIC_KEY
 ```
-
-**2. Configurer config.php**
-```php
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'worksphere_entreprise');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('BASE_URL', 'http://localhost/worksphere');
-```
-
-**3. Placer les fichiers**
-```
-C:\xampp\htdocs\worksphere\
-├── *.php (tous les fichiers)
-├── style.css
-└── worksphere_db_v2.sql
-```
-
-**4. Démarrer services**
-- Ouvrir XAMPP
-- Démarrer Apache et MySQL
-
-**5. Accéder l'application**
-- Diagnostic : http://localhost/worksphere/test.php
-- Connexion : http://localhost/worksphere/login.php
-
-### Étapes (Linux/macOS)
-
-```bash
-# Créer dossier
-mkdir -p /var/www/html/worksphere
-cd /var/www/html/worksphere
-
-# Importer BD
-mysql -u root -p < worksphere_db_v2.sql
-
-# Placer fichiers
-cp *.php ./
-cp style.css ./
-
-# Permissions
-sudo chown -R www-data:www-data /var/www/html/worksphere
-sudo chmod 755 /var/www/html/worksphere
-```
-
-## 📖 Documentation
-
-### Pages disponibles
-
-| Page | URL | Accès | Fonction |
-|------|-----|-------|----------|
-| Connexion | `/login.php` | Public | Authentification |
-| Inscription | `/register.php` | Public | Créer compte |
-| Mot de passe oublié | `/forgot_password.php` | Public | Demander réinitialisation |
-| Réinitialiser | `/reset_password.php` | Token | Compléter réinitialisation |
-| Accueil | `/index.php` | Connecté | Messages, équipes, événements |
-| Profil | `/profile.php` | Connecté | Profil personnalisé |
-| Dashboard | `/dashboard.php` | Connecté | Statistiques |
-| Équipes | `/teams.php` | Connecté | Gestion équipes |
-| Recherche | `/search.php` | Connecté | Recherche globale |
-| Admin | `/admin.php` | Admin | Gestion utilisateurs |
-| Tests | `/test.php` | Public | Diagnostic |
-
-### Comptes de démonstration
-
-```
-Email: admin@entreprise.mg      | Rôle: admin      | Mot de passe: password
-Email: laura@entreprise.mg      | Rôle: moderator  | Mot de passe: password
-Email: sary@entreprise.mg       | Rôle: user       | Mot de passe: password
-Email: marie@entreprise.mg      | Rôle: user       | Mot de passe: password
-Email: jean@entreprise.mg       | Rôle: user       | Mot de passe: password
-Email: amin@entreprise.mg       | Rôle: user       | Mot de passe: password
-```
-
-## 🔐 Sécurité
-
-WorkSphere implémente plusieurs couches de sécurité :
-
-- ✅ **Hachage bcrypt** - PASSWORD_DEFAULT pour tous les mots de passe
-- ✅ **Requêtes préparées** - Protection contre les injections SQL
-- ✅ **Échappement HTML** - Protection contre les attaques XSS
-- ✅ **Sessions sécurisées** - Cookies HttpOnly et Secure
-- ✅ **Tokens temporaires** - Reset passwords valides 1 heure
-- ✅ **Vérification d'auteur** - Avant modification/suppression
-- ✅ **Protection pages** - Authentification obligatoire
-
-## 🗄️ Structure base de données
-
-### Tables principales
-
-```sql
-users              -- Utilisateurs (id, username, email, password, role, bio)
-messages           -- Messages (id, user_id, content, edited_at, created_at)
-teams              -- Équipes (id, name, description, created_by)
-team_members       -- Membres équipes (team_id, user_id, role)
-events             -- Événements (id, title, event_date, event_time, location)
-event_rsvp         -- RSVP événements (event_id, user_id, status)
-notifications      -- Notifications (id, user_id, type, message, is_read)
-audit_logs         -- Logs audit (id, user_id, action, details, ip_address)
-```
-
-### Relations
-
-```
-users --[1:N]-- messages
-users --[1:N]-- teams (created_by)
-users --[1:N]-- events (created_by)
-teams --[1:N]-- team_members --[N:1]-- users
-events --[1:N]-- event_rsvp --[N:1]-- users
-```
-
-## 🎨 Design & UX
-
-- 🎯 **Modern UI** - Design épuré et professionnel
-- 📱 **Responsive** - Compatible mobile, tablette, desktop
-- ⚡ **Rapide** - Optimisé pour performance
-- ♿ **Accessible** - Labels, semantics, contraste
-- 🎨 **Cohérent** - Couleurs et spacing uniformes
-- ✨ **Interactions** - Feedback utilisateur instantané
-
-## 📊 Fonctionnalités avancées
-
-### Système de rôles
-
-**Admin**
-- Accès dashboard admin
-- CRUD utilisateurs complet
-- Suppression de contenu
-- Modération globale
-
-**Moderator**
-- Création équipes/événements
-- Modération limitée
-- Gestion équipes
-
-**User (défaut)**
-- Création messages
-- Création équipes
-- RSVP événements
-
-### Notifications
-
-La table `notifications` permet futur système de :
-- Mentions utilisateur
-- Notifications événements
-- Alertes équipes
-- Digests quotidiennes
-
-### Audit & Traçabilité
-
-La table `audit_logs` enregistre :
-- Actions de l'admin
-- Connexions/déconnexions
-- Suppressions
-- Modifications sensibles
-
-## 🔧 Configuration
-
-### Config.php (obligatoire)
-
-```php
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'worksphere_entreprise');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('BASE_URL', 'http://localhost/worksphere');
-define('SESSION_NAME', 'WORKSPHERE_SESSION');
-define('SESSION_LIFETIME', 86400); // 24h
-date_default_timezone_set('Europe/Paris');
-```
-
-### Config_advanced.php (optionnel)
-
-```php
-// Sécurité
-define('FORCE_HTTPS', false);
-define('LOGIN_ATTEMPTS_LIMIT', 5);
-
-// Recherche
-define('SEARCH_RESULTS_LIMIT', 20);
-
-// Pagination
-define('MESSAGES_PER_PAGE', 15);
-define('EVENTS_PER_PAGE', 10);
-
-// Fichiers
-define('MAX_UPLOAD_SIZE', 5242880); // 5MB
-define('ALLOWED_FILE_TYPES', ['jpg', 'png', 'pdf']);
-
-// Logs
-define('ENABLE_LOGS', true);
-define('LOG_LEVEL', 'INFO');
-```
-
-## 🚨 Dépannage
-
-### Erreur "Cannot connect to database"
-- Vérifier identifiants DB dans `config.php`
-- Vérifier MySQL démarré
-- Vérifier base de données existe
-
-### Page blanche
-- Vérifier `BASE_URL` dans `config.php`
-- Activer affichage erreurs PHP (debug)
-- Consulter logs PHP/MySQL
-
-### Impossible de se connecter
-- Vérifier comptes dans base (voir démo)
-- Tester avec admin/password
-- Vérifier cookies activés
-
-### Accès refusé aux pages
-- Vérifier permissions fichiers (755)
-- Vérifier session active
-- Redémarrer navigateur
-
-## 📈 Performance
-
-WorkSphere est optimisé pour :
-- ⚡ Chargement <2s
-- 💾 Requêtes DB minimales
-- 🗜️ CSS/JS minifiés
-- 📊 Indexes DB optimisés
-- 🔄 Cache intelligent
-
-## 🛣️ Roadmap future
-
-### Court terme
-- [ ] Mode sombre
-- [ ] Notifications temps réel
-- [ ] Messagerie privée 1-to-1
-- [ ] Export données (PDF, Excel)
-
-### Moyen terme
-- [ ] Upload fichiers
-- [ ] Mentions (@username)
-- [ ] Hashtags
-- [ ] Likes/commentaires
-- [ ] API REST
-
-### Long terme
-- [ ] WebSocket temps réel
-- [ ] Intégration Slack/Teams
-- [ ] SSO (LDAP, OAuth)
-- [ ] Mobile app
-
-## 📝 Licence
-
-MIT License - Libre d'utilisation et modification
-
-## 🤝 Contribution
-
-Les contributions sont bienvenues !
-
-1. Fork le projet
-2. Créer une branche (`git checkout -b feature/AmazingFeature`)
-3. Commit les changements (`git commit -m 'Add AmazingFeature'`)
-4. Push vers la branche (`git push origin feature/AmazingFeature`)
-5. Ouvrir une Pull Request
-
-## 📞 Support
-
-### Aide rapide
-
-**Installation bloquée ?**
-- Consulter `DOCUMENTATION.md`
-- Lancer `test.php` pour diagnostic
-
-**Erreur base de données ?**
-- Vérifier `config.php`
-- Consulter `MIGRATION_v1_to_v2.md`
-- Relancer `worksphere_db_v2.sql`
-
-**Problème de fonctionnalité ?**
-- Vérifier rôle utilisateur
-- Consulter permissions
-- Tester avec admin
-
-### Ressources
-- 📚 **Docs** : `/DOCUMENTATION.md`
-- 🔄 **Migration** : `/MIGRATION_v1_to_v2.md`
-- 📋 **Changelog** : `/CHANGELOG.md`
-- ✨ **Améliorations** : `/AMÉLIORATIONS.md`
-
-## 📊 Statistiques
-
-- 📄 **15+ fichiers PHP**
-- 🗄️ **8 tables SQL**
-- 🔐 **100+ fonctionnalités sécurité**
-- 🎨 **Design modern & responsive**
-- ⚡ **Performance optimisée**
-
-## 🎉 Crédits
-
-**WorkSphere v2.0** - Développé avec ❤️
-
-Basé sur les bonnes pratiques :
-- PHP PSR standards
-- SEO best practices
-- UX/UI principles
-
-## 📅 Historique versions
-
-- **v2.0** (Nov 2024) - Amélioration complète
-  - Authentification avancée
-  - Gestion rôles/équipes
-  - Recherche globale
-  - Tableau de bord
-  - Admin panel CRUD
-
-- **v1.0** (Oct 2024) - Version initiale
-  - Authentification basique
-  - Messagerie
-  - Équipes
-  - Événements
-
-## 🌍 Langue & Localisation
-- 🇫🇷 Français (par défaut)
-
-
-
-## 🔗 Liens utiles
-- [GitHub](https://github.com/EriotRaz/WorkSphere)
-- [Documentation complète](./DOCUMENTATION.md)
-- [Guide d'installation](./MIGRATION_v1_to_v2.md)
-
----
-
-**WorkSphere - Collaborez, communiquez, accomplissez.** 🚀
-
-*Dernière mise à jour : Novembre 2024*
-*Version : 2.0 Production Ready*

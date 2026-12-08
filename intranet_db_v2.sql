@@ -100,6 +100,17 @@ CREATE TABLE notifications (
 ) ENGINE=InnoDB;
 
 -- Table de log audit
+CREATE TABLE documents (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    filename VARCHAR(255) NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    size INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE audit_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT,
@@ -122,7 +133,7 @@ INSERT INTO users (username, email, password, full_name, avatar, role, is_online
 
 -- Insertion des messages de test
 INSERT INTO messages (user_id, content, created_at) VALUES
-(1, 'Bienvenue à tous dans notre nouvelle plateforme de communication interne ! 🎉', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(1, 'Bienvenue à tous dans notre nouvelle plateforme de communication interne ! ', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
 (6, 'Rappel : réunion générale vendredi à 9h dans la salle de conférence.', DATE_SUB(NOW(), INTERVAL 1 DAY));
 
 -- Insertion des équipes
