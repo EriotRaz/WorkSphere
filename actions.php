@@ -21,6 +21,12 @@ try {
             if (!empty($content)) {
                 $stmt = $db->prepare("INSERT INTO messages (user_id, content) VALUES (?, ?)");
                 $stmt->execute([$user_id, $content]);
+                // notification pour tous les utilisateurs connectés
+                $usersStmt = $db->query("SELECT id FROM users WHERE id != " . (int)$user_id);
+                foreach ($usersStmt->fetchAll() as $u) {
+                    $n = $db->prepare("INSERT INTO notifications (user_id, type, message, reference_id) VALUES (?, 'message', ?, ?)");
+                    $n->execute([$u['id'], 'Nouveau message publié', $db->lastInsertId()]);
+                }
                 $_SESSION['success'] = 'Message publié.';
                 audit_log('MESSAGE_CREATE', "Message créé (longueur: " . mb_strlen($content) . ")");
             }
@@ -217,6 +223,38 @@ try {
                 audit_log('EVENT_DELETE', "Event #$event_id supprimé");
             } else {
                 $_SESSION['error'] = 'Vous ne pouvez pas supprimer cet événement.';
+            }
+            break;
+
+        case 'toggle_pin_message':
+            if ($user_role !== 'admin') { $_SESSION['error'] = 'Accès refusé.'; break; }
+            $message_id = intval($_POST['message_id'] ?? 0);
+            $stmt = $db->prepare("UPDATE messages SET is_pinned = NOT is_pinned WHERE id = ?");
+            $stmt->execute([$message_id]);
+            $_SESSION['success'] = 'Annonce mise à jour.';
+            audit_log('MESSAGE_PIN', "Message #$message_id pin toggled");
+            break;
+
+        case 'send_private_message':
+            $recipient_id = intval($_POST['recipient_id'] ?? 0);
+            $content = trim($_POST['content'] ?? '');
+            if ($recipient_id && $content) {
+                $stmt = $db->prepare("INSERT INTO private_messages (sender_id, recipient_id, content) VALUES (?, ?, ?)");
+                $stmt->execute([$user_id, $recipient_id, $content]);
+                $n = $db->prepare("INSERT INTO notifications (user_id, type, message, reference_id) VALUES (?, 'chat', ?, ?)");
+                $n->execute([$recipient_id, 'Nouveau message privé', $user_id]);
+                $_SESSION['success'] = 'Message envoyé.';
+            }
+            break;
+
+        case 'create_tag':
+            if ($user_role !== 'admin' && $user_role !== 'moderator') { $_SESSION['error'] = 'Accès refusé.'; break; }
+            $name = trim($_POST['name'] ?? '');
+            $color = trim($_POST['color'] ?? '#1a6b54');
+            if ($name) {
+                $stmt = $db->prepare("INSERT INTO tags (name, color, created_by) VALUES (?, ?, ?)");
+                $stmt->execute([$name, $color, $user_id]);
+                $_SESSION['success'] = 'Tag créé.';
             }
             break;
 

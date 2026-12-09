@@ -18,6 +18,7 @@
     <?= $inlineCss ?? '' ?>
 </head>
 <body>
+    <div id="notif-badge" style="position:fixed;top:12px;right:12px;background:#991b1b;color:#fff;padding:4px 8px;border-radius:999px;font-size:12px;display:none;z-index:9999;">0</div>
     <!-- Offline indicator -->
     <div class="offline-indicator" role="status" aria-live="polite">
          Hors ligne — les actions seront synchronisées automatiquement

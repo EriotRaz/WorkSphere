@@ -27,6 +27,7 @@ CREATE TABLE messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     content TEXT NOT NULL,
+    is_pinned BOOLEAN DEFAULT FALSE,
     edited_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -152,3 +153,44 @@ INSERT INTO events (title, description, event_date, event_time, location, create
 ('Atelier innovation', 'Session de brainstorming pour les nouveaux projets', DATE_ADD(CURDATE(), INTERVAL 1 DAY), '14:00:00', 'Salle A', 1),
 ('Formation cybersécurité', 'Formation obligatoire sur la sécurité informatique', DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:00:00', 'En ligne', 6),
 ('Réunion trimestrielle', 'Bilan du trimestre et objectifs', DATE_ADD(CURDATE(), INTERVAL 7 DAY), '09:00:00', 'Salle conférence', 1);
+-- Table messages privés
+CREATE TABLE private_messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    sender_id INT NOT NULL,
+    recipient_id INT NOT NULL,
+    content TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_sender (sender_id),
+    INDEX idx_recipient (recipient_id)
+) ENGINE=InnoDB;
+
+-- Table tags
+CREATE TABLE tags (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    color VARCHAR(20) DEFAULT '#1a6b54',
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+-- Pivot messages-tags
+CREATE TABLE message_tags (
+    message_id INT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (message_id, tag_id),
+    FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Pivot documents-tags
+CREATE TABLE document_tags (
+    document_id INT NOT NULL,
+    tag_id INT NOT NULL,
+    PRIMARY KEY (document_id, tag_id),
+    FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

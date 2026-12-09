@@ -79,8 +79,8 @@ $inlineCss = "<style>
         max-width: 420px;
     }
     
-    .logo { text-align: center; margin-bottom: 32px; }
-    .logo svg { width: 56px; height: 56px; color: var(--primary); }
+.logo { text-align: center; margin-bottom: 32px; margin-top: 60px; padding-top: 40px; overflow: visible; }
+.logo svg { width: 56px; height: 56px; color: var(--primary); overflow: visible; display: block; margin: 0 auto; }
     
     h1 { font-size: 24px; font-weight: 700; color: var(--text); text-align: center; margin-bottom: 8px; }
     

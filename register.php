@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = 'Créer un compte';
-$inlineCss = '
+$inlineCss = "<style>
     :root {
         --primary: #1a6b54;
         --primary-dark: #134e3a;
@@ -82,7 +82,7 @@ $inlineCss = '
     * { box-sizing: border-box; margin: 0; padding: 0; }
     
     body {
-        font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, \'Helvetica Neue\', Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         min-height: 100vh;
         display: flex;
         align-items: center;
@@ -101,8 +101,8 @@ $inlineCss = '
         max-width: 480px;
     }
     
-    .logo { text-align: center; margin-bottom: 32px; }
-    .logo svg { width: 56px; height: 56px; color: var(--primary); }
+.logo { text-align: center; margin-bottom: 32px; margin-top: 60px; padding-top: 40px; overflow: visible; }
+.logo svg { width: 56px; height: 56px; color: var(--primary); overflow: visible; display: block; margin: 0 auto; }
     
     h1 { font-size: 24px; font-weight: 700; color: var(--text); text-align: center; margin-bottom: 8px; }
     
@@ -132,7 +132,7 @@ $inlineCss = '
     .footer-link a:hover { text-decoration: underline; }
     
     .password-hint { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
-';
+</style>";
 require 'templates/header.php';
 
 ?>

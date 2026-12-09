@@ -17,7 +17,7 @@ $messages = $db->query("
     SELECT m.*, u.full_name, u.avatar 
     FROM messages m 
     JOIN users u ON m.user_id = u.id 
-    ORDER BY m.created_at DESC 
+    ORDER BY m.is_pinned DESC, m.created_at DESC 
     LIMIT 50
 ")->fetchAll();
 
@@ -198,6 +198,14 @@ require 'templates/header.php';
                                     </div>
                                 </div>
                                 <div class="post-body"><?= escape($msg['content']) ?></div>
+                                <?php if (($current_user['role'] ?? 'user') === 'admin'): ?>
+                                <form method="POST" action="actions.php" style="margin-top:8px;display:inline;">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="action" value="toggle_pin_message">
+                                    <input type="hidden" name="message_id" value="<?= (int)$msg['id'] ?>">
+                                    <button type="submit" class="btn btn-primary" style="padding:4px 8px;font-size:12px;">Epingle</button>
+                                </form>
+                                <?php endif; ?>
                                 <?php if ($msg['user_id'] === $user_id || ($current_user['role'] ?? 'user') === 'admin'): ?>
                                 <form method="POST" action="actions.php" style="margin-top:8px;">
                                     <?= csrf_field() ?>
@@ -275,6 +283,35 @@ require 'templates/header.php';
                                     <div class="event-date"><?= date('d/m/Y', strtotime($event['event_date'])) ?> · <?= $event['location'] ? escape($event['location']) : 'Lieu non défini' ?></div>
                                 </div>
                                     <span class="event-countdown"><?= daysUntil($event['event_date']) ?></span>
+                                    <?php
+                                    $rsvpStmt = $db->prepare("SELECT status, COUNT(*) c FROM event_rsvp WHERE event_id = ? GROUP BY status");
+                                    $rsvpStmt->execute([(int)$event['id']]);
+                                    $counts = ['yes'=>0,'no'=>0,'maybe'=>0];
+                                    foreach ($rsvpStmt->fetchAll() as $r) { $counts[$r['status']] = (int)$r['c']; }
+                                    ?>
+                                    <div style="margin-top:8px;font-size:12px;">
+                                        <form method="POST" action="actions.php" style="display:inline;">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="rsvp_event">
+                                            <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
+                                            <input type="hidden" name="status" value="yes">
+                                            <button type="submit" class="btn btn-primary" style="padding:4px 8px;font-size:12px;">Oui (<?= $counts['yes'] ?>)</button>
+                                        </form>
+                                        <form method="POST" action="actions.php" style="display:inline;">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="rsvp_event">
+                                            <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
+                                            <input type="hidden" name="status" value="maybe">
+                                            <button type="submit" class="btn btn-primary" style="padding:4px 8px;font-size:12px;background:#b45309;">Peut-etre (<?= $counts['maybe'] ?>)</button>
+                                        </form>
+                                        <form method="POST" action="actions.php" style="display:inline;">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="action" value="rsvp_event">
+                                            <input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
+                                            <input type="hidden" name="status" value="no">
+                                            <button type="submit" class="btn btn-primary" style="padding:4px 8px;font-size:12px;background:#991b1b;">Non (<?= $counts['no'] ?>)</button>
+                                        </form>
+                                    </div>
                                     <?php if ($event['created_by'] === $user_id || ($current_user['role'] ?? 'user') === 'admin'): ?>
                                     <form method="POST" action="actions.php" style="display:inline;margin-left:8px;">
                                         <?= csrf_field() ?>
@@ -371,8 +408,8 @@ require 'templates/header.php';
                 </div>
                 
                 <div class="card" style="padding: 20px;">
-                    <h3 style="margin: 0 0 12px; font-size: 15px;">ℹ️ À propos</h3>
-                    <p class="text-muted" style="margin: 0; font-size: 13px;"><?= escape(APP_NAME) ?> — Votre espace d'équipe, simple et efficace.</p>
+                    <h3 style="margin: 0 0 12px; font-size: 15px;">À propos</h3>
+                    <p class="text-muted" style="margin: 0; font-size: 13px;"><?= escape(APP_NAME) ?> — Plateforme collaborative pour vos équipes : messages, événements, documents et chat en un seul endroit.</p>
                 </div>
             </aside>
         </div>
